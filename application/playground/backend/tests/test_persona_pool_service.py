@@ -1311,3 +1311,21 @@ def test_pool_inside_repo_still_resolves(tmp_path):
     for variant in (pool, pool + "/", "persona/./datasets/../datasets/matraix-persona-dev-sample"):
         assert service.list_persona_ids(variant)["count"] == 2
     assert service.list_persona_ids(str(repo / pool))["count"] == 2
+
+
+def test_pool_symlink_pointing_outside_repo_is_rejected(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _write_pool(repo)
+    outside = tmp_path / "outside"
+    _write_outside_pool(outside)
+    link = repo / "persona" / "external"
+    try:
+        link.symlink_to(outside, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks unavailable")
+    service = PersonaPoolService(repo_root=repo)
+    with pytest.raises(ValueError, match="inside the repo"):
+        service.list_persona_ids("persona/external")
+    with pytest.raises(ValueError, match="inside the repo"):
+        service.get_persona_detail("x1", persona_pool="persona/external")

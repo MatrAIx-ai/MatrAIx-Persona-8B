@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import random
 import re
 import shutil
@@ -293,8 +292,8 @@ class PersonaPoolService:
         return cls(repo_root=Path(repo_root) if repo_root is not None else _repo_root())
 
     def _pool_dir(self, persona_pool: str) -> Path:
-        root = Path(os.path.normpath(self.repo_root))
-        pool_dir = Path(os.path.normpath(root / persona_pool))
+        root = self.repo_root.resolve()
+        pool_dir = (root / persona_pool).resolve()
         try:
             pool_dir.relative_to(root)
         except ValueError:
