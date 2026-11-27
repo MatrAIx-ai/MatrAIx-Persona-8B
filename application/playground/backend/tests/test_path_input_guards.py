@@ -31,10 +31,38 @@ def test_safe_relative_paths(value):
 
 @pytest.mark.parametrize(
     "value",
-    ["../outside", "application/../../outside", "application\\..\\..\\outside", ".."],
+    [
+        "../outside",
+        "application/../../outside",
+        "application\\..\\..\\outside",
+        "..",
+        "/tmp/outside",
+        "//server/share",
+        "\\tmp\\outside",
+        "\\\\server\\share\\file",
+        "C:\\Windows\\System32",
+        "C:/Windows/System32",
+        "C:relative",
+        "c:",
+    ],
 )
 def test_unsafe_relative_paths(value):
     assert not is_safe_relative_path(value)
+
+
+@pytest.mark.parametrize(
+    "task_path",
+    ["/tmp/outside", "C:\\Windows\\System32", "\\\\server\\share\\file"],
+)
+def test_task_detail_rejects_absolute_paths(client, task_path):
+    resp = client.get("/api/tasks/detail", params={"taskPath": task_path})
+    assert resp.status_code == 400
+
+
+def test_launch_request_rejects_absolute_paths():
+    for bad in ("/tmp/outside", "C:\\Windows\\System32", "C:relative", "\\\\server\\share"):
+        with pytest.raises(ValidationError):
+            schemas.HarborJobLaunchRequest(taskPath=bad)
 
 
 def test_task_detail_rejects_parent_traversal(client):
