@@ -118,3 +118,21 @@ def test_unknown_optional_choice_is_dropped(tmp_path, monkeypatch):
     )
     assert "plan" not in answers
     assert done["valid"] is True
+
+
+@pytest.mark.parametrize("raw", [float("inf"), float("-inf"), float("nan"), 10**400, "1e999", "nan"])
+def test_non_finite_likert_is_treated_as_unanswered(tmp_path, monkeypatch, raw):
+    answers, done = _run(
+        tmp_path,
+        monkeypatch,
+        {
+            "answers": [
+                {"questionId": "nps", "value": raw, "rationale": "Off the charts."},
+                {"questionId": "plan", "value": "wont_pay"},
+            ]
+        },
+    )
+    assert answers["nps"].value == 5
+    assert answers["nps"].rationale != "Off the charts."
+    assert done["missingRequiredQuestionIds"] == ["nps"]
+    assert done["valid"] is False

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional
 
@@ -324,9 +325,12 @@ def _normalize_value(value: Any, question: SurveyQuestion) -> Any:
         if isinstance(value, bool):
             return _NO_ANSWER
         try:
-            number = int(round(float(value)))
-        except (TypeError, ValueError):
+            numeric = float(value)
+        except (TypeError, ValueError, OverflowError):
             return _NO_ANSWER
+        if not math.isfinite(numeric):
+            return _NO_ANSWER
+        number = int(round(numeric))
         low, high = _likert_bounds(question)
         return max(low, min(high, number))
     if question.type == "single_choice":
