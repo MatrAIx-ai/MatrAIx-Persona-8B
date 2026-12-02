@@ -1,0 +1,16 @@
+[project]
+name = "privacy4matraix"
+version = "0.0.1"
+description = "PoC: confidential + verifiable third-party evaluation (TEE + ZK) for MatrAIx."
+requires-python = ">=3.9"
+dependencies = [
+    "pynacl>=1.5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
